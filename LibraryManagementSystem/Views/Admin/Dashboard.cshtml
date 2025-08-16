@@ -1,0 +1,143 @@
+﻿@model SimpleLms.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h1 class="text-white mb-0">
+                    <i class="fas fa-chart-line me-3"></i>Admin Dashboard
+                </h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stats-card animate__animated animate__fadeInUp">
+            <i class="fas fa-users fa-2x text-white-50 mb-3"></i>
+            <div class="stats-number">@Model.TotalUsers</div>
+            <p class="text-white-50 mb-0">Total Users</p>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stats-card animate__animated animate__fadeInUp" style="animation-delay: 0.1s">
+            <i class="fas fa-book fa-2x text-white-50 mb-3"></i>
+            <div class="stats-number">@Model.TotalBooks</div>
+            <p class="text-white-50 mb-0">Total Books</p>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stats-card animate__animated animate__fadeInUp" style="animation-delay: 0.2s">
+            <i class="fas fa-shopping-cart fa-2x text-white-50 mb-3"></i>
+            <div class="stats-number">@Model.ActiveRentals</div>
+            <p class="text-white-50 mb-0">Active Rentals</p>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stats-card animate__animated animate__fadeInUp" style="animation-delay: 0.3s">
+            <i class="fas fa-money-bill-wave fa-2x text-white-50 mb-3"></i>
+            <div class="stats-number">৳@Model.TotalRevenue.ToString("0")</div>
+            <p class="text-white-50 mb-0">Total Revenue</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="text-white mb-3">
+                    <i class="fas fa-clock me-2"></i>Recent Purchases
+                </h5>
+
+                @if (Model.RecentPurchases.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-dark table-striped">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Book</th>
+                                    <th>Days</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var purchase in Model.RecentPurchases)
+                                {
+                                    <tr>
+                                        <td>@purchase.User?.Name</td>
+                                        <td>@purchase.Book?.Title</td>
+                                        <td>@purchase.RentalDays</td>
+                                        <td class="text-success">৳@purchase.ActualPrice</td>
+                                        <td>@purchase.PurchaseUtc.ToString("MMM dd, yyyy")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-white-50 text-center py-4">No recent purchases</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="text-white mb-3">
+                    <i class="fas fa-book me-2"></i>Recent Books
+                </h5>
+
+                @if (Model.RecentBooks.Any())
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var book in Model.RecentBooks)
+                        {
+                            <div class="list-group-item bg-transparent border-secondary">
+                                <div class="d-flex align-items-center">
+                                    @if (!string.IsNullOrEmpty(book.MainImage))
+                                    {
+                                        <img src="@book.MainImage" alt="@book.Title" class="rounded me-3" style="width: 40px; height: 40px; object-fit: cover;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-secondary rounded me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                            <i class="fas fa-book text-white-50"></i>
+                                        </div>
+                                    }
+                                    <div class="flex-grow-1">
+                                        <h6 class="text-white mb-1">@book.Title</h6>
+                                        <small class="text-white-50">@book.CreatedAt.ToString("MMM dd")</small>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-white-50 text-center py-4">No books yet</p>
+                }
+
+                <div class="mt-3">
+                    <a href="/Admin/AddBook" class="btn btn-success w-100">
+                        <i class="fas fa-plus me-2"></i>Add New Book
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

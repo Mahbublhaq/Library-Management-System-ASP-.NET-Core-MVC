@@ -1,0 +1,154 @@
+﻿@model SimpleLms.Models.Book
+@{
+    ViewData["Title"] = "Add New Book";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card animate__animated animate__fadeInUp">
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <i class="fas fa-plus-circle fa-3x text-white mb-3"></i>
+                    <h2 class="text-white">Add New Book</h2>
+                    <p class="text-white-50">Fill in the details to add a new book to the library</p>
+                </div>
+
+                <form method="post" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label text-white">
+                                    <i class="fas fa-book me-1"></i>Book Title *
+                                </label>
+                                <input asp-for="Title" class="form-control" placeholder="Enter book title" required />
+                                <span asp-validation-for="Title" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-white">
+                                    <i class="fas fa-user me-1"></i>Author
+                                </label>
+                                <input asp-for="Author" class="form-control" placeholder="Enter author name" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-white">
+                                    <i class="fas fa-tag me-1"></i>Category
+                                </label>
+                                <select asp-for="Category" class="form-select">
+                                    <option value="">Select Category</option>
+                                    <option value="Fiction">Fiction</option>
+                                    <option value="Non-Fiction">Non-Fiction</option>
+                                    <option value="Science">Science</option>
+                                    <option value="Technology">Technology</option>
+                                    <option value="History">History</option>
+                                    <option value="Biography">Biography</option>
+                                    <option value="Education">Education</option>
+                                    <option value="Business">Business</option>
+                                </select>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="mb-3">
+                                        <label class="form-label text-white">
+                                            <i class="fas fa-copy me-1"></i>Quantity *
+                                        </label>
+                                        <input asp-for="Quantity" type="number" min="1" class="form-control" value="1" required />
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="mb-3">
+                                        <label class="form-label text-white">
+                                            <i class="fas fa-money-bill me-1"></i>Base Price (৳) *
+                                        </label>
+                                        <input asp-for="BasePrice" type="number" step="0.01" min="0" class="form-control" value="50.00" required />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label text-white">
+                                    <i class="fas fa-file-pdf me-1"></i>PDF File *
+                                </label>
+                                <input type="file" name="pdf" accept=".pdf" class="form-control" required />
+                                <div class="form-text text-white-50">Upload the book PDF file</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-white">
+                                    <i class="fas fa-image me-1"></i>Main Image
+                                </label>
+                                <input type="file" name="mainImage" accept="image/*" class="form-control" />
+                                <div class="form-text text-white-50">Book cover or main image</div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="mb-3">
+                                        <label class="form-label text-white">
+                                            <i class="fas fa-images me-1"></i>Thumbnail 1
+                                        </label>
+                                        <input type="file" name="thumbnail1" accept="image/*" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="mb-3">
+                                        <label class="form-label text-white">
+                                            <i class="fas fa-images me-1"></i>Thumbnail 2
+                                        </label>
+                                        <input type="file" name="thumbnail2" accept="image/*" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-white">
+                            <i class="fas fa-align-left me-1"></i>Description
+                        </label>
+                        <textarea asp-for="Description" class="form-control" rows="4"
+                                  placeholder="Enter book description..."></textarea>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <button type="submit" class="btn btn-success btn-lg me-md-2">
+                            <i class="fas fa-save me-2"></i>Add Book
+                        </button>
+                        <a href="/Admin/BookList" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Preview uploaded images
+        function setupImagePreview(inputId, previewId) {
+            document.getElementById(inputId)?.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                const preview = document.getElementById(previewId);
+
+                if (file && preview) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        preview.src = e.target.result;
+                        preview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // You can add image preview functionality here
+    </script>
+}

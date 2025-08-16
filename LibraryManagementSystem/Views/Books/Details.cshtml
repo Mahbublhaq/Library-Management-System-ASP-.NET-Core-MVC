@@ -1,0 +1,186 @@
+﻿@model SimpleLms.Models.ViewModels.BookDetailsViewModel
+@{
+    ViewData["Title"] = Model.Book.Title;
+}
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="image-gallery">
+                    @if (!string.IsNullOrEmpty(Model.Book.MainImage))
+                    {
+                        <img src="@Model.Book.MainImage" alt="@Model.Book.Title" class="main-image mb-3" id="mainImage" />
+
+                        <div class="d-flex gap-2 justify-content-center">
+                            <img src="@Model.Book.MainImage" alt="Main" class="thumbnail active" />
+                            @if (!string.IsNullOrEmpty(Model.Book.Thumbnail1))
+                            {
+                                <img src="@Model.Book.Thumbnail1" alt="Thumbnail 1" class="thumbnail" />
+                            }
+                            @if (!string.IsNullOrEmpty(Model.Book.Thumbnail2))
+                            {
+                                <img src="@Model.Book.Thumbnail2" alt="Thumbnail 2" class="thumbnail" />
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="main-image d-flex align-items-center justify-content-center bg-secondary text-white">
+                            <i class="fas fa-book fa-5x"></i>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h1 class="text-white mb-3">@Model.Book.Title</h1>
+
+                @if (!string.IsNullOrEmpty(Model.Book.Author))
+                {
+                    <p class="text-white-50 mb-2">
+                        <i class="fas fa-user me-2"></i><strong>Author:</strong> @Model.Book.Author
+                    </p>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.Book.Category))
+                {
+                    <p class="mb-3">
+                        <span class="badge bg-info">
+                            <i class="fas fa-tag me-1"></i>@Model.Book.Category
+                        </span>
+                    </p>
+                }
+
+                <p class="text-white mb-4">@Model.Book.Description</p>
+
+                <div class="row text-center mb-4">
+                    <div class="col-4">
+                        <div class="stats-card">
+                            <div class="stats-number">@Model.AvailableCopies</div>
+                            <small class="text-white-50">Available</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stats-card">
+                            <div class="stats-number">@Model.Book.Quantity</div>
+                            <small class="text-white-50">Total Copies</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stats-card">
+                            <div class="stats-number">৳@Model.Book.BasePrice</div>
+                            <small class="text-white-50">Base Price</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.HasAccess)
+        {
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>Access Granted!</strong>
+                        <p class="mb-0">Time remaining: <span id="timeRemaining"></span></p>
+                    </div>
+
+                    <a href="/Books/Read/@Model.Book.Id" target="_blank" class="btn btn-success btn-lg">
+                        <i class="fas fa-book-reader me-2"></i>Read Now
+                    </a>
+                </div>
+            </div>
+        }
+        else if (Model.AvailableCopies > 0)
+        {
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="text-white mb-3">
+                        <i class="fas fa-shopping-cart me-2"></i>Rent This Book
+                    </h5>
+
+                    <form method="post" action="/Books/StartCheckout">
+                        <input type="hidden" name="id" value="@Model.Book.Id" id="bookId" />
+
+                        <div class="price-calculator mb-4">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label text-white">
+                                        <i class="fas fa-calendar me-1"></i>Rental Days (1-30)
+                                    </label>
+                                    <input type="number" name="days" id="days" class="form-control"
+                                           min="1" max="30" value="@Model.SelectedDays" />
+                                </div>
+                                <div class="col-md-6 d-flex align-items-end">
+                                    <div class="w-100">
+                                        <label class="form-label text-white">Total Price</label>
+                                        <div class="h4 text-success" id="calculatedPrice">৳@Model.CalculatedPrice.ToString("0.00")</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-info mt-3">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Pricing:</strong> First 7 days ৳@Model.Book.BasePrice, then ৳0.50 per additional day
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-credit-card me-2"></i>Proceed to Payment
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+        @* Display warning if no books available or user not logged in *@
+        <div class="row">
+            <div class="col-12">
+                <div class="card bg-dark text-white">
+                    <div class="card-body text-center">
+                        <div class="alert alert-warning d-flex flex-column align-items-center justify-content-center m-0 p-3" role="alert">
+                            <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                            <strong class="mb-1">Please Login!</strong>
+                            <strong class="mb-2">Or all copies are currently rented!</strong>
+                            <p class="mb-0">Please check back later.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    @if (Model.HasAccess && Model.TimeRemaining.HasValue)
+    {
+        <script>
+            let remainingMs = @((long)Model.TimeRemaining.Value.TotalMilliseconds);
+            const timeElement = document.getElementById('timeRemaining');
+
+            function updateTimer() {
+                if (remainingMs <= 0) {
+                    timeElement.textContent = 'Expired';
+                    return;
+                }
+
+                const days = Math.floor(remainingMs / (24 * 60 * 60 * 1000));
+                const hours = Math.floor((remainingMs % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
+                const minutes = Math.floor((remainingMs % (60 * 60 * 1000)) / (60 * 1000));
+                const seconds = Math.floor((remainingMs % (60 * 1000)) / 1000);
+
+                timeElement.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+                remainingMs -= 1000;
+            }
+
+            updateTimer();
+            setInterval(updateTimer, 1000);
+        </script>
+    }
+}

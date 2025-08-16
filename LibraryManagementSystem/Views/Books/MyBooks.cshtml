@@ -1,0 +1,111 @@
+﻿@model IEnumerable<SimpleLms.Models.Purchase>
+@{
+    ViewData["Title"] = "My Books";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h1 class="text-white mb-0">
+                    <i class="fas fa-bookmark me-3"></i>My Active Rentals
+                </h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Any())
+{
+    <div class="row">
+        @foreach (var purchase in Model)
+        {
+            <div class="col-lg-6 col-xl-4 mb-4">
+                <div class="card animate__animated animate__fadeInUp">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-4">
+                                @if (!string.IsNullOrEmpty(purchase.Book?.MainImage))
+                                {
+                                    <img src="@purchase.Book.MainImage" alt="@purchase.Book?.Title" class="img-fluid rounded" />
+                                }
+                                else
+                                {
+                                    <div class="bg-secondary rounded d-flex align-items-center justify-content-center" style="height: 80px;">
+                                        <i class="fas fa-book text-white"></i>
+                                    </div>
+                                }
+                            </div>
+                            <div class="col-8">
+                                <h6 class="text-white mb-2">@purchase.Book?.Title</h6>
+                                <p class="text-white-50 small mb-1">
+                                    <i class="fas fa-calendar me-1"></i>@purchase.RentalDays days
+                                </p>
+                                <p class="text-success small mb-2">
+                                    <i class="fas fa-tag me-1"></i>৳@purchase.ActualPrice
+                                </p>
+                                <div class="time-remaining text-warning small"
+                                     data-expiry="@purchase.ExpiryUtc.ToString("o")">
+                                    Calculating...
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 d-flex gap-2">
+                            <a href="/Books/Read/@purchase.BookId" target="_blank"
+                               class="btn btn-success btn-sm flex-fill">
+                                <i class="fas fa-book-reader me-1"></i>Read
+                            </a>
+                            <a href="/Books/Details/@purchase.BookId"
+                               class="btn btn-outline-light btn-sm">
+                                <i class="fas fa-info"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="text-center py-5">
+        <div class="card">
+            <div class="card-body">
+                <i class="fas fa-book-open fa-3x text-white-50 mb-3"></i>
+                <h3 class="text-white">No Active Rentals</h3>
+                <p class="text-white-50">You don't have any active book rentals yet.</p>
+                <a href="/Books" class="btn btn-primary">
+                    <i class="fas fa-search me-2"></i>Browse Books
+                </a>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        function updateTimeRemaining() {
+            document.querySelectorAll('.time-remaining').forEach(element => {
+                const expiryTime = new Date(element.dataset.expiry);
+                const now = new Date();
+                const remaining = expiryTime - now;
+
+                if (remaining <= 0) {
+                    element.textContent = 'Expired';
+                    element.className = 'time-remaining text-danger small';
+                    return;
+                }
+
+                const days = Math.floor(remaining / (24 * 60 * 60 * 1000));
+                const hours = Math.floor((remaining % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
+                const minutes = Math.floor((remaining % (60 * 60 * 1000)) / (60 * 1000));
+
+                element.innerHTML = `<i class="fas fa-clock me-1"></i>${days}d ${hours}h ${minutes}m`;
+            });
+        }
+
+        updateTimeRemaining();
+        setInterval(updateTimeRemaining, 60000); // Update every minute
+    </script>
+}
